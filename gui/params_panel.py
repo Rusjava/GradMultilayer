@@ -139,8 +139,10 @@ class ParamsPanel(QWidget):
         ov_lay = QVBoxLayout(ov_group)
         self.ov_wkb = QCheckBox("WKB approximation")
         self.ov_matrix = QCheckBox("Matrix method")
+        self.ov_perturb = QCheckBox("Perturbation (purtref)")
         ov_lay.addWidget(self.ov_wkb)
         ov_lay.addWidget(self.ov_matrix)
+        ov_lay.addWidget(self.ov_perturb)
 
         self.n_layers = QSpinBox()
         self.n_layers.setRange(10, 2000)
@@ -197,6 +199,8 @@ class ParamsPanel(QWidget):
         overlays = []
         if self.ov_wkb.isChecked():
             overlays.append("wkb")
+        if self.ov_perturb.isChecked():
+            overlays.append("perturbation")
         if self.ov_matrix.isChecked():
             overlays.append("matrix")
         return {

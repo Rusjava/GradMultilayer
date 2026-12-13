@@ -45,7 +45,8 @@ custom element symbols and densities.</li>
 <li>Set the beam parameters and wavelength range (or press
 "Auto range for model").</li>
 <li>Select the model and its q(z) parameters.</li>
-<li>Optionally overlay the WKB approximation and/or the exact matrix method.</li>
+<li>Optionally overlay the WKB approximation, the first-order perturbation
+(purtref), and/or the exact matrix method.</li>
 <li>Press <b>Compute</b>.</li>
 <li>Save the plot (PNG/SVG/PDF) or the data (CSV/text) via <b>Save...</b> or
 the File menu.</li>
@@ -62,6 +63,10 @@ coupled-wave boundary-value problem (Riccati method) — because the paper's
 closed-form expressions for them (Eqs. 14, 16, 21) contain an error in the
 definition of the auxiliary function <code>U1</code>. All three models agree
 with the exact recursive (matrix) method to within a few percent.</p>
+<p><b>Perturbation (purtref):</b> the first-order distorted-wave Born
+approximation. It is valid inside the reflectivity band and diverges (clipped
+at R = 1) near the band edges, where first-order theory breaks down. Its
+agreement with the exact result is best in the middle of the band.</p>
 """
 
 

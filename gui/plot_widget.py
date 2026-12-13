@@ -10,12 +10,14 @@ CURVE_STYLE = {
     "analytic": ("solid", "#1f77b4"),
     "wkb": ("--", "#d62728"),
     "matrix": (":", "#000000"),
+    "perturbation": ("-.", "#2ca02c"),
 }
 
 CURVE_LABEL = {
     "analytic": "analytic",
     "wkb": "WKB",
     "matrix": "matrix method",
+    "perturbation": "perturbation",
 }
 
 

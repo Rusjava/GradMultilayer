@@ -12,8 +12,9 @@ All quantities use nanometres (nm) and inverse nanometres (nm^-1), matching
 the paper's units. ``CALC.FOR`` is intentionally not reimplemented.
 """
 
-from . import units, optical, qmodels, analytic, wkb, matrix, integrals, engine, coupled
+from . import (units, optical, qmodels, analytic, wkb, matrix, integrals,
+               engine, coupled, perturbation)
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __all__ = ["units", "optical", "qmodels", "analytic", "wkb", "matrix",
-           "integrals", "engine", "coupled"]
+           "integrals", "engine", "coupled", "perturbation"]

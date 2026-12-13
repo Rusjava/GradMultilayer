@@ -18,8 +18,9 @@ All programs are reimplemented **except `CALC.FOR`**.
   - **linear** — `q0·(pz+ρ)`, solved by direct integration of the coupled-wave
     boundary-value problem.
   - **cuberoot** — `q0·(pz+ρ)^(1/3)`, same direct coupled-wave solution.
-- Comparison overlays: **WKB** approximation (`wkbrefl.f90`, tanh only) and the
-  exact recursive **matrix method** (`reflect.FOR`, `DREFLEC1/2/3.FOR`).
+- Comparison overlays: **WKB** approximation (`wkbrefl.f90`, tanh only), the
+  first-order **perturbation** (`purtref.FOR`, all models), and the exact
+  recursive **matrix method** (`reflect.FOR`, `DREFLEC1/2/3.FOR`).
 - Material pairs Cr/C, Co/C, Ni/C, Mo/Si, W/Si, W/B4C (and custom elements),
   with optical constants from the Chantler tables via `xraydb`.
 - Reflectivity `R(λ)` plots, integrated reflectivity, and export to
@@ -35,6 +36,7 @@ xrayml/                core engine (NumPy/SciPy, no Qt)
   qmodels.py           q(z) profiles + layer thicknesses
   analytic.py          tanh closed-form reflectivity (2F1)
   coupled.py           direct coupled-wave (Riccati) solution for linear/cubic
+  perturbation.py      first-order perturbation (purtref.FOR)
   wkb.py               WKB reflectivity
   matrix.py            recursive Fresnel matrix method
   integrals.py         integrated reflectivity

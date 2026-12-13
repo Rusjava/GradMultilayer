@@ -6,7 +6,8 @@ unit-testable.
 
 import numpy as np
 
-from . import optical, analytic, wkb, matrix, integrals, qmodels, units, coupled
+from . import (optical, analytic, wkb, matrix, integrals, qmodels, units,
+                coupled, perturbation)
 
 
 def build_optical(lam_nm, sym1, rho1, sym2, rho2, theta_deg, beta,
@@ -62,6 +63,15 @@ def wkb_spectrum(lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
     return wkb.spectrum(k, mu, B, q0, p, rho, theta_deg)
 
 
+def perturbation_spectrum(model, lam_nm, theta_deg, beta, sym1, rho1, sym2,
+                          rho2, q0, p, rho, polarization="s"):
+    """First-order perturbation (DWBA) reflectivity R(lambda) (purtref.FOR)."""
+    _, _, mu, B = build_optical(lam_nm, sym1, rho1, sym2, rho2,
+                                theta_deg, beta, polarization)
+    return perturbation.spectrum(model, lam_nm, mu, B, q0, p, rho, theta_deg,
+                                 polarization)
+
+
 def matrix_spectrum(lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
                     q0, p, rho, n_layers, polarization="s", model="tanh"):
     """Recursive-matrix reflectivity R(lambda) for a graded multilayer."""
@@ -115,6 +125,11 @@ def compute(model, lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
     if "wkb" in overlays:
         results["wkb"] = wkb_spectrum(
             lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
+            q0, p, rho, polarization)
+
+    if "perturbation" in overlays:
+        results["perturbation"] = perturbation_spectrum(
+            model, lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
             q0, p, rho, polarization)
 
     if "matrix" in overlays:
