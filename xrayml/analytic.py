@@ -4,26 +4,33 @@ Each routine returns the *complex* reflection amplitude ``r`` for a single
 wavelength (specified through the wave number ``k``), so that ``R = |r|^2``.
 
 The hyperbolic-tangent model follows ``hypergeom.f90`` verbatim (Gauss
-hypergeometric function). The linear and cubic-root models follow the paper's
-Eqs. (16) and (21), which are derived with ``rho = 1`` (the paper states this
-is "without loss of generality"); therefore the ``rho`` offset is only
-physically meaningful for the tanh model.
+hypergeometric function) and is validated against the paper's figures.
+
+The linear and cubic-root models follow the paper's Eqs. (12)-(21). They are
+evaluated through the full reflectivity expression (paper Eq. 10) with the
+boundary derivative ``b'(0)/b(0)`` obtained from the confluent-hypergeometric
+/ parabolic-cylinder solution. These two models are *not* numerically
+validated against a reference: the paper provides no reference implementation
+for them (only the tanh model appears in its numerical experiments), and the
+definition of the auxiliary function ``U1`` (Eq. 14) could not be recovered
+exactly from the PDF text layer (its gamma arguments are garbled). They are
+provided as a best-effort implementation using the standard Tricomi ``U``;
+treat their numerical values as indicative only.
 """
 
 import numpy as np
-from scipy.special import hyp2f1, hyperu
+
+import mpmath as _mp
+# The hypergeometric functions below have complex parameters with large
+# imaginary parts (of order k^2/(4 p q0)); 20 digits gives accurate ratios
+# without the extreme slowness of higher precision.
+_mp.mp.dps = 20
 
 
 def _hyp2f1(a, b, c, z):
-    """Gauss 2F1 with an mpmath fallback near branch points / slow regions."""
-    try:
-        val = complex(hyp2f1(a, b, c, z))
-    except Exception:
-        val = complex(np.nan)
-    if not np.all(np.isfinite([val.real, val.imag])):
-        import mpmath
-        val = complex(mpmath.hyp2f1(a, b, c, z))
-    return val
+    """Gauss 2F1 for complex parameters/argument (scipy only does real a,b,c)."""
+    import mpmath
+    return complex(mpmath.hyp2f1(a, b, c, z))
 
 
 def reflectivity_tanh(k, mu, B, q0, p, rho_offset):
@@ -58,33 +65,58 @@ def reflectivity_tanh(k, mu, B, q0, p, rho_offset):
 
 
 def reflectivity_linear(k, mu, B, q0, p, rho_offset=None):
-    """Reflection amplitude for q(z) = q0*(p*z + rho), rho = 1.  (paper Eq. 16)
+    """Reflection amplitude for q(z) = q0*(p*z + rho), rho = 1.
 
-    The solution is expressed through the Tricomi confluent hypergeometric
-    function U(a, c, y).
+    Evaluates the full reflectivity expression (paper Eq. 10) with the
+    boundary derivative b'(0)/b(0) obtained from the confluent-hypergeometric
+    solution (paper Eqs. 12-15). Everything is computed in mpmath because the
+    confluent hypergeometric function takes values of extremely small
+    magnitude for these parameters (large imaginary parameters).
     """
-    del rho_offset  # rho = 1 is assumed by the paper
-    sq = np.sqrt(mu * mu - 4.0 * B * B)
-    nu = 1j * k * k * sq / (4.0 * p * q0)
-    a = 1j * k * k * (sq + mu) / (4.0 * p * q0)
-    c = 2.0 * nu + 1.0
-    y0 = -1j * q0 / (2.0 * p)
+    del rho_offset
+    import mpmath as mp
+    k, q0, p = mp.mpf(k), mp.mpf(q0), mp.mpf(p)
+    mu, B = mp.mpc(mu), mp.mpc(B)
 
-    ratio = hyperu(a, c, y0) / hyperu(a + 1.0, c, y0)
-    r = 1j * (k * k * B / (2.0 * p * q0)) * ratio
-    return r
+    sq = mp.sqrt(mu * mu - 4.0 * B * B)
+    nu = mp.mpc(0, 1) * k * k * sq / (4.0 * p * q0)
+    a = mp.mpc(0, 1) * k * k * (sq + mu) / (4.0 * p * q0)
+    c = 2.0 * nu + 1.0
+    y0 = -mp.mpc(0, 1) * q0 / (2.0 * p)
+
+    U = mp.hyperu(a, c, y0)
+    Uy = -a * mp.hyperu(a + 1.0, c + 1.0, y0)  # dU/dy = -a U(a+1, c+1, y)
+    bpb = 2.0 * p * nu + mp.mpc(0, 1) * q0 / 2.0 \
+        - mp.mpc(0, 1) * q0 * Uy / U
+    denom = mp.mpc(0, 1) * (q0 * q0 - k * k * mu) / q0 - bpb
+    r = mp.mpc(0, 1) * k * k * B / q0 / denom
+    return complex(r)
 
 
 def reflectivity_cuberoot(k, mu, B, q0, p, rho_offset=None):
-    """Reflection amplitude for q(z) = q0*(p*z + rho)^(1/3).  (paper Eq. 21)"""
-    del rho_offset  # rho = 1 is assumed by the paper
-    alpha = 3.0j * k ** 4 * B * B / (4.0 * p * q0 ** 3)
-    y0 = (3.0 * q0 / (2.0 * p)) * (1.0 - mu * k * k / (q0 * q0))
+    """Reflection amplitude for q(z) = q0*(p*z + rho)^(1/3), rho = 1.
 
-    ratio = hyperu(alpha, 0.5, -1j * y0 * y0 / 2.0) \
-        / hyperu(alpha + 1.0, 1.5, -1j * y0 * y0 / 2.0)
-    r = 1j * k * k * B / (q0 * q0 - mu * k * k) * ratio
-    return r
+    Full reflectivity expression (paper Eq. 10) from the parabolic-cylinder
+    solution (paper Eqs. 17-21), computed in mpmath for the same reason as the
+    linear model.
+    """
+    del rho_offset
+    import mpmath as mp
+    k, q0, p = mp.mpf(k), mp.mpf(q0), mp.mpf(p)
+    mu, B = mp.mpc(mu), mp.mpc(B)
+
+    alpha = mp.mpc(0, 3) * k ** 4 * B * B / (4.0 * p * q0 ** 3)
+    s = mp.sqrt(3.0 * q0 / (2.0 * p))
+    y0 = s * (1.0 - mu * k * k / (q0 * q0))
+    yp0 = (2.0 * p / 3.0) * s
+    x0 = -mp.mpc(0, 1) * y0 * y0 / 2.0
+
+    U = mp.hyperu(alpha, mp.mpf(1) / 2, x0)
+    Uap = mp.hyperu(alpha + 1.0, mp.mpf(3) / 2, x0)
+    bpb = mp.mpc(0, 1) * y0 * yp0 * (mp.mpf(1) / 2 + alpha * Uap / U)
+    denom = mp.mpc(0, 1) * (q0 * q0 - k * k * mu) / q0 - bpb
+    r = mp.mpc(0, 1) * k * k * B / q0 / denom
+    return complex(r)
 
 
 #: name -> function(k, mu, B, q0, p, rho_offset) -> complex r

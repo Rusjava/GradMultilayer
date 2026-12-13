@@ -75,5 +75,11 @@ pytest
 - `xraydb` returns `n = 1 − δ − iβ`; the reflectivity formulas were derived
   for `n = 1 − δ + iβ`, so `optical.py` flips the sign of β (Im ε > 0).
 - The linear and cubic-root models assume `ρ = 1`, as in the paper.
+- **Validation status:** the **tanh** model is validated (matches
+  `hypergeom.f90` and the paper's Figs. 1–2). The **linear** and **cuberoot**
+  models are implemented from the paper's Eqs. 12–21 but are *not* validated
+  against a reference — the paper gives no reference implementation for them,
+  and the auxiliary function definition (Eq. 14) could not be recovered exactly
+  from the PDF. Treat their curves as indicative.
 - `purtref.FOR` (perturbation) and `CONV.FOR` (arbitrary q(z) table) are
   deferred; see DESIGN.md §12.

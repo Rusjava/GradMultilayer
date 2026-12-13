@@ -25,7 +25,7 @@ class ParamsPanel(QWidget):
         mat_group = QGroupBox("Material pair")
         mat_form = QFormLayout(mat_group)
         self.pair = QComboBox()
-        self.pair.addItems(sorted(MATERIAL_PAIRS))
+        self.pair.addItems(list(MATERIAL_PAIRS))  # Cr/C first (paper default)
         self.pair.currentTextChanged.connect(self._on_pair_changed)
         mat_form.addRow("Preset", self.pair)
 

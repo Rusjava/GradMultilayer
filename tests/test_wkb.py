@@ -8,8 +8,8 @@ from xrayml import wkb, engine
 
 def test_wkb_zero_outside_band():
     k = np.array([0.1, 1.0, 10.0, 100.0])
-    mu = np.full_like(k, 1.0 - 2e-4 + 1j * 1e-5)
-    B = np.full_like(k, 1e-4 + 0j)
+    mu = np.full(k.shape, 1.0 - 2e-4 + 1j * 1e-5, dtype=complex)
+    B = np.full(k.shape, 1e-4 + 0j, dtype=complex)
     R = wkb.spectrum(k, mu, B, q0=1.3, p=1e-3, ro=1.1, theta_deg=5.0)
     assert np.all(R >= 0)
 

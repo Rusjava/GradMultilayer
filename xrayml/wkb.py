@@ -45,7 +45,8 @@ def _cq1(k, mu, B, con):
 def _croot(k, mu, B, q0, ro, con):
     """Fixed-point solution for the turning point (scaled position a = p*z)."""
     x0 = k * np.sqrt(np.real(mu)) / q0
-    x0 = np.log((1.0 - x0) / (1.0 + x0)) / 2.0 - ro
+    # (1-x0)/(1+x0) may be negative; the turning point is complex.
+    x0 = np.log(complex((1.0 - x0) / (1.0 + x0))) / 2.0 - ro
     x1 = _cq1(k, mu, B, con)
 
     a = 0.0 + 0.0j

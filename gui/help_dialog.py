@@ -55,6 +55,13 @@ the File menu.</li>
 <p>The optical constants come from the Chantler tables (via the
 <code>xraydb</code> package), the modern successor of the Henke tables used in
 the paper. The linear and cubic-root models assume ρ = 1, as in the paper.</p>
+<p><b>Validation status:</b> the tanh (hypergeometric) model reproduces the
+paper's Figs. 1–2 and matches the original <code>hypergeom.f90</code> program.
+The linear and cubic-root models are implemented from the paper's Eqs. 12–21
+but have <em>not</em> been validated against a reference (the paper provides no
+reference implementation for them, and the auxiliary function definition in
+Eq. 14 could not be recovered exactly from the PDF). Treat their curves as
+indicative.</p>
 """
 
 
