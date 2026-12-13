@@ -1,9 +1,11 @@
 [project]
 name = "gradmultilayer"
-version = "0.1.0"
+version = "1.0.0"
 description = "Graded X-ray multilayer reflectivity (Qt6 GUI)"
 readme = "README.md"
 requires-python = ">=3.10"
+license = {text = "GPL-3.0-or-later"}
+authors = [{name = "R. M. Feshchenko"}]
 dependencies = [
     "numpy>=1.26",
     "scipy>=1.11",

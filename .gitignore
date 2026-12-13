@@ -9,6 +9,7 @@ dist/
 *.egg-info/
 *.egg
 .eggs/
+packaging/output/
 
 # Virtual environments
 .venv/

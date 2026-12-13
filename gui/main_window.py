@@ -307,11 +307,14 @@ class MainWindow(QMainWindow):
         HelpDialog(self).exec()
 
     def _on_about(self):
+        from xrayml import __version__
         QMessageBox.about(
             self, "About",
-            "Graded Multilayer Reflectivity\n\n"
+            "Graded Multilayer Reflectivity\n"
+            f"Version {__version__}\n\n"
             "Reimplements the X-ray reflectivity theory of\n"
             "R. M. Feshchenko, J. Russ. Laser Res. 43, 148 (2022)\n"
             "for the tanh, linear and cubic-root graded models,\n"
             "plus the inverse (design) problem.\n\n"
+            "Licensed under the GNU General Public License v3.0.\n\n"
             "This Python application was created with AI assistance.")

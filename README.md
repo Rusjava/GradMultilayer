@@ -47,6 +47,7 @@ xrayml/                core engine (NumPy/SciPy, no Qt)
   integrals.py         integrated reflectivity
   engine.py            orchestration
 gui/                   PySide6 UI
+packaging/             Windows installer (PyInstaller spec + Inno Setup)
 tests/                 pytest unit tests
 DESIGN.md              design document
 ```
@@ -77,6 +78,28 @@ Open the folder in PyCharm to use its interpreter/run-configuration tooling
 pytest
 ```
 
+## Windows installer (Windows 10/11)
+
+The app is packaged as a Windows installer with
+[PyInstaller](https://pyinstaller.org) + [Inno Setup](https://jrsoftware.org/isinfo.php).
+The installer prompts for the **installation directory** and offers an optional
+**desktop shortcut**.
+
+Prerequisites: install [Inno Setup 6](https://jrsoftware.org/isinfo.php) once,
+then run:
+
+```
+powershell -ExecutionPolicy Bypass -File packaging\build_installer.ps1
+```
+
+This builds `dist\GradMultilayer.exe` and the installer
+`packaging\output\GradMultilayer-1.0.0-setup.exe`. See `packaging\installer.iss`
+for the installer options.
+
+## License
+
+GPL-3.0-or-later. See [LICENSE](LICENSE).
+
 ## Notes / conventions
 
 - The engine works entirely in **nm** and **nm⁻¹** (matching the paper),
@@ -90,5 +113,4 @@ pytest
   paper's closed forms for them (Eqs. 14/16/21) contain an error in the
   definition of the auxiliary function `U1`. All three models agree with the
   exact recursive (matrix) method to within a few percent.
-- `purtref.FOR` (perturbation) and `CONV.FOR` (arbitrary q(z) table) are
-  deferred; see DESIGN.md §12.
+- `CONV.FOR` (arbitrary q(z) table) is deferred; see DESIGN.md §12.
