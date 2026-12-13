@@ -1,0 +1,76 @@
+"""Help dialog describing the models and usage."""
+
+from PySide6.QtWidgets import QDialog, QVBoxLayout, QTextBrowser, QDialogButtonBox
+
+HELP_TEXT = """
+<h1>Graded Multilayer Reflectivity</h1>
+
+<p>This application models the X-ray specular reflectivity of
+<em>graded-period</em> (aperiodic) multilayer mirrors, following the theory of
+R. M. Feshchenko, <em>J. Russ. Laser Res.</em> <b>43</b>, 148 (2022).</p>
+
+<h2>Physics</h2>
+<p>The multilayer dielectric permittivity is expanded in its first spatial
+harmonic</p>
+<pre>eps(z) = mu0 + 4B cos( 2 * integral_0^z q(z') dz' )
+mu0 = beta*eps1 + (1-beta)*eps2
+B   = (eps1 - eps2) * sin(pi*beta) / (2*pi)</pre>
+<p>where <code>q(z)</code> is the <em>inverse-period function</em> and
+<code>beta = d1/(d1+d2)</code> is the fraction of the period occupied by
+material 1.</p>
+
+<h2>The three models</h2>
+<table border="0" cellspacing="6">
+<tr><th>Model</th><th>q(z)</th><th>Exact solution</th></tr>
+<tr><td>tanh</td><td>q0·tanh(pz+ρ)</td><td>Gauss hypergeometric ₂F₁</td></tr>
+<tr><td>linear</td><td>q0·(pz+ρ)</td><td>confluent hypergeometric U</td></tr>
+<tr><td>cuberoot</td><td>q0·(pz+ρ)^(1/3)</td><td>parabolic-cylinder / U</td></tr>
+</table>
+
+<h2>Parameters</h2>
+<ul>
+<li><b>q0</b> — inverse-period scale (nm⁻¹). The central period is
+2π/q0.</li>
+<li><b>p</b> — gradient of the inverse period (nm⁻¹). Small p = slow grading.</li>
+<li><b>ρ</b> — offset; meaningful for the tanh model, where
+q(z) ∈ [q0·tanh(ρ), q0].</li>
+<li><b>β</b> — fraction of material 1 in a bilayer.</li>
+<li><b>θ</b> — grazing angle (degrees). θ = 90° is normal incidence.</li>
+</ul>
+
+<h2>Usage</h2>
+<ol>
+<li>Choose a material pair (Cr/C, Co/C, Ni/C, Mo/Si, W/Si, W/B4C, ...) or type
+custom element symbols and densities.</li>
+<li>Set the beam parameters and wavelength range (or press
+"Auto range for model").</li>
+<li>Select the model and its q(z) parameters.</li>
+<li>Optionally overlay the WKB approximation and/or the exact matrix method.</li>
+<li>Press <b>Compute</b>.</li>
+<li>Save the plot (PNG/SVG/PDF) or the data (CSV/text) via <b>Save...</b> or
+the File menu.</li>
+</ol>
+
+<h2>Notes</h2>
+<p>The optical constants come from the Chantler tables (via the
+<code>xraydb</code> package), the modern successor of the Henke tables used in
+the paper. The linear and cubic-root models assume ρ = 1, as in the paper.</p>
+"""
+
+
+class HelpDialog(QDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Help")
+        self.resize(640, 560)
+        lay = QVBoxLayout(self)
+
+        browser = QTextBrowser()
+        browser.setHtml(HELP_TEXT)
+        lay.addWidget(browser)
+
+        buttons = QDialogButtonBox(QDialogButtonBox.Close)
+        buttons.rejected.connect(self.reject)
+        buttons.accepted.connect(self.accept)
+        buttons.button(QDialogButtonBox.Close).clicked.connect(self.close)
+        lay.addWidget(buttons)
