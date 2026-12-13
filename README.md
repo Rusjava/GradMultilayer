@@ -25,6 +25,10 @@ All programs are reimplemented **except `CALC.FOR`**.
   with optical constants from the Chantler tables via `xraydb`.
 - Reflectivity `R(λ)` plots, integrated reflectivity, and export to
   PNG/SVG/PDF (image) and CSV/text (data).
+- **Inverse problem** (design) tab: solve the paper's Eqs. 46/47 for the
+  inverse-period function `q(z)` from a target reflectivity (flat, triangle,
+  double-hump or semicircle shape), convert to layer thicknesses, and
+  forward-verify against the matrix method.
 - Built-in help dialog.
 
 ## Layout
@@ -37,6 +41,7 @@ xrayml/                core engine (NumPy/SciPy, no Qt)
   analytic.py          tanh closed-form reflectivity (2F1)
   coupled.py           direct coupled-wave (Riccati) solution for linear/cubic
   perturbation.py      first-order perturbation (purtref.FOR)
+  inverse.py           inverse problem (REVERS*.FOR): q(z) design + Eq. 43
   wkb.py               WKB reflectivity
   matrix.py            recursive Fresnel matrix method
   integrals.py         integrated reflectivity

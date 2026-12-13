@@ -52,6 +52,26 @@ custom element symbols and densities.</li>
 the File menu.</li>
 </ol>
 
+<h2>Inverse problem (design)</h2>
+<p>The <b>Inverse problem</b> tab designs a graded multilayer for a prescribed
+target reflectivity, following the paper's Section 5:</p>
+<ol>
+<li>Integrate the first-order ODE (Eq. 46 for wavelength, Eq. 47 for grazing
+angle) for the inverse-period function q(z) with an explicit Euler method.
+Every target has two solutions (increasing and decreasing q(z)); pick the
+branch.</li>
+<li>Convert q(z) to bilayer thicknesses via Eq. 43 (2∫q dz = 2πn).</li>
+<li>Forward-calculate the achieved reflectivity with the matrix method and
+compare it with the target.</li>
+</ol>
+<p>Choose the independent variable (λ or θ), the target shape (flat, triangle,
+double-hump, semicircle) and its peak reflectivity, the material pair, β and
+polarization. The angle-domain mode needs grazing angles above the critical
+angle (hard X-ray).</p>
+<p>The first-order design is approximate: the achieved reflectivity matches the
+target shape but may be somewhat elevated or reduced, and shows oscillations —
+exactly as the paper reports.</p>
+
 <h2>Notes</h2>
 <p>The optical constants come from the Chantler tables (via the
 <code>xraydb</code> package), the modern successor of the Henke tables used in
