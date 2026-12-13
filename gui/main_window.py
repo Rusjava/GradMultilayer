@@ -243,14 +243,14 @@ class MainWindow(QMainWindow):
 
     def _inv_text_summary(self, r):
         lines = [
-            f"layers        : {len(r['d'])}",
-            f"total depth   : {r['z'][-1]:.2f} nm",
-            f"q range       : {r['q'].min():.4f} .. {r['q'].max():.4f} nm^-1",
-            f"R target peak : {r['R_target'].max():.4g}",
-            f"R achieved peak: {r['R_achieved'].max():.4g}",
+            f"layers: {len(r['d'])}",
+            f"total depth: {r['z'][-1]:.2f} nm",
+            f"q range: {r['q'].min():.4f}–{r['q'].max():.4f} nm⁻¹",
+            f"R_target peak: {r['R_target'].max():.4g}",
+            f"R_achieved peak: {r['R_achieved'].max():.4g}",
         ]
         if len(r["d"]):
-            lines.append(f"d range       : {r['d'].min():.4f} .. {r['d'].max():.4f} nm")
+            lines.append(f"d range: {r['d'].min():.4f}–{r['d'].max():.4f} nm")
         self.inv_text.setPlainText("\n".join(lines))
 
     # -- worker cleanup --------------------------------------------------
