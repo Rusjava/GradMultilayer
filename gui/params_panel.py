@@ -59,9 +59,9 @@ class ParamsPanel(QWidget):
         self.theta = QDoubleSpinBox()
         self.theta.setRange(0.1, 90.0)
         self.theta.setDecimals(2)
-        self.theta.setValue(1.0)
+        self.theta.setValue(90.0)
         self.theta.setSuffix("°")
-        beam_form.addRow("Grazing angle θ", self.theta)
+        beam_form.addRow("Angle θ (90° = normal)", self.theta)
 
         pol_box = QWidget()
         pol_lay = QHBoxLayout(pol_box)
@@ -84,12 +84,12 @@ class ParamsPanel(QWidget):
         self.lam_min = QDoubleSpinBox()
         self.lam_min.setRange(0.01, 100.0)
         self.lam_min.setDecimals(4)
-        self.lam_min.setValue(0.1)
+        self.lam_min.setValue(4.4)
         self.lam_min.setSuffix(" nm")
         self.lam_max = QDoubleSpinBox()
         self.lam_max.setRange(0.01, 100.0)
         self.lam_max.setDecimals(4)
-        self.lam_max.setValue(1.0)
+        self.lam_max.setValue(5.0)
         self.lam_max.setSuffix(" nm")
         range_form.addRow("λ min", self.lam_min)
         range_form.addRow("λ max", self.lam_max)
@@ -115,7 +115,7 @@ class ParamsPanel(QWidget):
         self.q0 = QDoubleSpinBox()
         self.q0.setRange(0.01, 50.0)
         self.q0.setDecimals(3)
-        self.q0.setValue(1.3)
+        self.q0.setValue(1.4)
         self.q0.setSuffix(" nm⁻¹")
         model_form.addRow("q₀", self.q0)
 
@@ -130,7 +130,7 @@ class ParamsPanel(QWidget):
         self.rho = QDoubleSpinBox()
         self.rho.setRange(0.01, 10.0)
         self.rho.setDecimals(3)
-        self.rho.setValue(1.1)
+        self.rho.setValue(1.58)
         model_form.addRow("ρ (offset)", self.rho)
         outer.addWidget(model_group)
 
@@ -176,9 +176,6 @@ class ParamsPanel(QWidget):
         self.ov_wkb.setEnabled(model == "tanh")
         if model != "tanh" and self.ov_wkb.isChecked():
             self.ov_wkb.setChecked(False)
-
-    def set_model(self, model):
-        self.model.setCurrentText(model)
 
     def _auto_range(self):
         try:

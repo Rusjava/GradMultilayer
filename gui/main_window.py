@@ -98,13 +98,6 @@ class MainWindow(QMainWindow):
         act_quit.triggered.connect(self.close)
         file_menu.addAction(act_quit)
 
-        model_menu = self.menuBar().addMenu("&Model")
-        for name in ("tanh", "linear", "cuberoot"):
-            act = QAction(name, self)
-            act.triggered.connect(
-                lambda checked=False, n=name: self.params.set_model(n))
-            model_menu.addAction(act)
-
         help_menu = self.menuBar().addMenu("&Help")
         act_help = QAction("&Contents", self)
         act_help.setShortcut("F1")
