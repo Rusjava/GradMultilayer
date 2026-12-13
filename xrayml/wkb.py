@@ -94,8 +94,13 @@ def reflectivity_wkb(k, mu, B, q0, p, ro):
     if np.real(rt) * np.real(a) <= 0.0:
         rt = -rt
 
-    r = (1.0 + (1.0 - np.exp(ps1)) * (a + rt) * np.exp(ps)) \
-        / (a + rt + (1.0 - np.exp(ps1)) * np.exp(ps))
+    # r = (1 + X*(a+rt)) / (a+rt + X)  with  X = (1 - e^{ps1}) e^{ps}.
+    # e^{ps1} diverges at the band centre (y3 -> 1, where the WKB breaks down);
+    # clip its exponent to keep the result finite (r -> a+rt in that limit),
+    # and rewrite in terms of the decaying e^{-ps} for numerical stability.
+    ps1 = np.clip(np.real(ps1), -50.0, 50.0) + 1j * np.imag(ps1)
+    invX = np.exp(-ps) / (1.0 - np.exp(ps1))
+    r = (invX + (a + rt)) / (1.0 + (a + rt) * invX)
     return r
 
 
@@ -115,4 +120,6 @@ def spectrum(k, mu, B, q0, p, ro, theta_deg):
     for i in np.where(band)[0]:
         r = reflectivity_wkb(float(k[i]), mu[i], B[i], q0, p, ro)
         out[i] = np.real(r * np.conj(r))
-    return out
+    # The WKB amplitude diverges at the band edges (where the approximation
+    # breaks down); clip to the physical range for a readable comparison curve.
+    return np.clip(out, 0.0, 1.0)
