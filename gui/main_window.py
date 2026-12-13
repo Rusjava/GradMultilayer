@@ -2,7 +2,7 @@
 
 import numpy as np
 from PySide6.QtCore import Qt, QThread, Signal
-from PySide6.QtGui import QAction
+from PySide6.QtGui import QAction, QFont
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QMessageBox, QSplitter, QTabWidget,
     QPlainTextEdit, QGroupBox,
@@ -119,6 +119,9 @@ class MainWindow(QMainWindow):
         inv_res_lay = QVBoxLayout(self.inv_results)
         self.inv_text = QPlainTextEdit()
         self.inv_text.setReadOnly(True)
+        inv_font = QFont()
+        inv_font.setPointSize(11)
+        self.inv_text.setFont(inv_font)
         self.inv_text.setPlaceholderText(
             "Designed multilayer summary will appear here.")
         self.inv_text.setMinimumHeight(90)

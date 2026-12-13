@@ -1,5 +1,6 @@
 """Results panel (integrated reflectivity summary)."""
 
+from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QGroupBox, QVBoxLayout, QLabel, QPlainTextEdit
 
 
@@ -7,10 +8,19 @@ class ResultsPanel(QGroupBox):
     def __init__(self, parent=None):
         super().__init__("Results", parent)
         lay = QVBoxLayout(self)
+
+        label_font = QFont()
+        label_font.setPointSize(12)
+        label_font.setBold(True)
+        details_font = QFont()
+        details_font.setPointSize(11)
+
         self.label = QLabel("Integrated reflectivity: —")
+        self.label.setFont(label_font)
         lay.addWidget(self.label)
         self.details = QPlainTextEdit()
         self.details.setReadOnly(True)
+        self.details.setFont(details_font)
         self.details.setMaximumBlockCount(200)
         self.details.setPlaceholderText(
             "Integrated reflectivity and parameters will appear here.")
