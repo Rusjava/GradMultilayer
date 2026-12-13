@@ -9,6 +9,8 @@ HELP_TEXT = """
 <em>graded-period</em> (aperiodic) multilayer mirrors, following the theory of
 R. M. Feshchenko, <em>J. Russ. Laser Res.</em> <b>43</b>, 148 (2022).</p>
 
+<p><em>This Python application was created with AI assistance.</em></p>
+
 <h2>Physics</h2>
 <p>The multilayer dielectric permittivity is expanded in its first spatial
 harmonic</p>

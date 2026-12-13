@@ -310,4 +310,5 @@ class MainWindow(QMainWindow):
             "Reimplements the X-ray reflectivity theory of\n"
             "R. M. Feshchenko, J. Russ. Laser Res. 43, 148 (2022)\n"
             "for the tanh, linear and cubic-root graded models,\n"
-            "plus the inverse (design) problem.")
+            "plus the inverse (design) problem.\n\n"
+            "This Python application was created with AI assistance.")
