@@ -109,7 +109,6 @@ class ParamsPanel(QWidget):
         model_form = QFormLayout(model_group)
         self.model = QComboBox()
         self.model.addItems(["tanh", "linear", "cuberoot"])
-        self.model.currentTextChanged.connect(self._on_model_changed)
         model_form.addRow("Model", self.model)
 
         self.q0 = QDoubleSpinBox()
@@ -172,12 +171,6 @@ class ParamsPanel(QWidget):
             self.rho1.setValue(r1)
             self.sym2.setText(s2)
             self.rho2.setValue(r2)
-
-    def _on_model_changed(self, model):
-        # WKB overlay follows wkbrefl.f90, which is tanh-specific.
-        self.ov_wkb.setEnabled(model == "tanh")
-        if model != "tanh" and self.ov_wkb.isChecked():
-            self.ov_wkb.setChecked(False)
 
     def _auto_range(self):
         try:

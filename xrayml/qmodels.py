@@ -63,6 +63,35 @@ ANTIDERIVATIVES = {
 }
 
 
+# --- inversions of q(z) --------------------------------------------------
+
+def z_of_q(model, Q, q0, p, rho):
+    """Depth ``z`` at which ``q(z) = Q`` (closed form for all three models).
+
+    ``Q`` may be complex (the WKB turning points are complex). ``q`` grows
+    monotonically with ``z`` for all three models.
+    """
+    if model == "tanh":
+        return (np.arctanh(Q / q0) - rho) / p
+    if model == "linear":
+        return (Q / q0 - rho) / p
+    if model == "cuberoot":
+        return ((Q / q0) ** 3 - rho) / p
+    raise ValueError(f"unknown model {model!r}")
+
+
+def dz_dq(model, q, q0, p, rho):
+    """Analytic ``dz/dq`` at a given inverse period ``q`` (may be complex)."""
+    del rho
+    if model == "tanh":
+        return q0 / (p * (q0 * q0 - q * q))
+    if model == "linear":
+        return 1.0 / (p * q0)
+    if model == "cuberoot":
+        return 3.0 * q * q / (p * q0 ** 3)
+    raise ValueError(f"unknown model {model!r}")
+
+
 # --- layer generation ----------------------------------------------------
 
 def layer_positions(model, q0, p, rho, n_layers):

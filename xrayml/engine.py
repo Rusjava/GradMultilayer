@@ -54,13 +54,13 @@ def analytic_spectrum(model, lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
                             polarization, z_max=z_max)
 
 
-def wkb_spectrum(lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
+def wkb_spectrum(model, lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
                  q0, p, rho, polarization="s"):
-    """WKB reflectivity R(lambda) for the tanh model (zero outside the band)."""
+    """WKB reflectivity R(lambda) for a graded model (zero outside the band)."""
     _, _, mu, B = build_optical(lam_nm, sym1, rho1, sym2, rho2,
                                 theta_deg, beta, polarization)
     k = units.wave_number(lam_nm)
-    return wkb.spectrum(k, mu, B, q0, p, rho, theta_deg)
+    return wkb.spectrum(k, mu, B, q0, p, rho, theta_deg, model=model)
 
 
 def perturbation_spectrum(model, lam_nm, theta_deg, beta, sym1, rho1, sym2,
@@ -124,7 +124,7 @@ def compute(model, lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
 
     if "wkb" in overlays:
         results["wkb"] = wkb_spectrum(
-            lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
+            model, lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
             q0, p, rho, polarization)
 
     if "perturbation" in overlays:

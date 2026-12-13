@@ -18,7 +18,7 @@ All programs are reimplemented **except `CALC.FOR`**.
   - **linear** — `q0·(pz+ρ)`, solved by direct integration of the coupled-wave
     boundary-value problem.
   - **cuberoot** — `q0·(pz+ρ)^(1/3)`, same direct coupled-wave solution.
-- Comparison overlays: **WKB** approximation (`wkbrefl.f90`, tanh only), the
+- Comparison overlays: **WKB** approximation (`wkbrefl.f90`, all models), the
   first-order **perturbation** (`purtref.FOR`, all models), and the exact
   recursive **matrix method** (`reflect.FOR`, `DREFLEC1/2/3.FOR`).
 - Material pairs Cr/C, Co/C, Ni/C, Mo/Si, W/Si, W/B4C (and custom elements),
