@@ -119,6 +119,7 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage("Computing...")
         self.params.set_busy(True)
 
+        self._cleanup_worker()
         self._worker = ComputeWorker(params)
         self._worker.finished_ok.connect(self._on_finished)
         self._worker.failed.connect(self._on_failed)
@@ -130,11 +131,34 @@ class MainWindow(QMainWindow):
         self.plot.set_data(payload["lam"], payload["results"])
         self.results.set_results(payload["r_int"], payload["params"])
         self._last = payload
+        self._cleanup_worker()
 
     def _on_failed(self, message):
         self.params.set_busy(False)
         self.statusBar().showMessage("Computation failed")
         QMessageBox.critical(self, "Error", message)
+        self._cleanup_worker()
+
+    def _cleanup_worker(self):
+        """Break the QThread reference cycle so it can be garbage collected."""
+        worker = getattr(self, "_worker", None)
+        if worker is not None:
+            try:
+                worker.finished_ok.disconnect()
+                worker.failed.disconnect()
+            except (RuntimeError, TypeError):
+                pass
+            # Only defer deletion once the thread has actually stopped.
+            if not worker.isRunning():
+                worker.deleteLater()
+            else:
+                worker.finished.connect(worker.deleteLater)
+            self._worker = None
+
+    def closeEvent(self, event):
+        self._cleanup_worker()
+        self.plot.close()
+        super().closeEvent(event)
 
     # -- export ----------------------------------------------------------
     def _on_export(self):

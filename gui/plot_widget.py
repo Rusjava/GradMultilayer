@@ -36,6 +36,14 @@ class PlotWidget(QWidget):
         self.ax.set_ylabel("Reflectivity R")
         self.ax.grid(True, alpha=0.3)
 
+    def close(self):
+        """Release the matplotlib figure/canvas (breaks their reference cycle)."""
+        try:
+            import matplotlib.pyplot as plt
+            plt.close(self.figure)
+        except Exception:
+            pass
+
     def set_data(self, lam, results):
         self.ax.clear()
         for name, R in results.items():
