@@ -3,38 +3,23 @@
 import numpy as np
 import pytest
 
-from xrayml import analytic, engine
+from xrayml import analytic, engine, matrix, qmodels, optical
 
 
-@pytest.mark.parametrize("model", ["tanh"])
+@pytest.mark.parametrize("model", ["tanh", "linear", "cuberoot"])
 def test_reflectivity_bounded(model):
-    """The validated tanh model should stay within [0, 1] (no gain)."""
-    lam = np.linspace(0.3, 5.0, 200)
+    """Reflectivity should stay within [0, 1] (no gain)."""
+    lam = np.linspace(0.2, 5.0, 120)
     try:
         R = engine.analytic_spectrum(
             model, lam, theta_deg=5.0, beta=0.4,
             sym1="Cr", rho1=7.19, sym2="C", rho2=2.26,
-            q0=1.3, p=1e-3, rho=1.1, polarization="s")
+            q0=1.3, p=1e-3, rho=1.0, polarization="s")
     except Exception as exc:  # pragma: no cover - environmental
         pytest.skip(f"xraydb unavailable or failed: {exc}")
     assert np.all(np.isfinite(R))
     assert R.max() <= 1.0 + 1e-6
     assert R.min() >= -1e-9
-
-
-@pytest.mark.parametrize("model", ["linear", "cuberoot"])
-def test_reflectivity_finite_unvalidated(model):
-    """Linear/cubic-run without crashing (not validated against a reference)."""
-    lam = np.linspace(0.3, 5.0, 200)
-    try:
-        R = engine.analytic_spectrum(
-            model, lam, theta_deg=5.0, beta=0.4,
-            sym1="Cr", rho1=7.19, sym2="C", rho2=2.26,
-            q0=1.3, p=1e-3, rho=1.1, polarization="s")
-    except Exception as exc:  # pragma: no cover - environmental
-        pytest.skip(f"xraydb unavailable or failed: {exc}")
-    # Only require finiteness; see the module docstring re validation status.
-    assert np.all(np.isfinite(R))
 
 
 def test_tanh_matches_hypergeom_structure():
@@ -46,4 +31,27 @@ def test_tanh_matches_hypergeom_structure():
 
 
 def test_models_registry():
-    assert set(analytic.MODELS) == {"tanh", "linear", "cuberoot"}
+    assert set(analytic.MODELS) == {"tanh"}
+
+
+@pytest.mark.parametrize("model", ["linear", "cuberoot"])
+def test_coupled_matches_matrix(model):
+    """The coupled-wave solution agrees with the exact matrix method."""
+    theta, beta, q0, p, rho, N = 5.0, 0.4, 1.3, 1e-3, 1.0, 800
+    lam = np.linspace(0.15, 0.42, 40)
+    try:
+        R_an = engine.analytic_spectrum(
+            model, lam, theta, beta, "Cr", 7.19, "C", 2.26, q0, p, rho, "s",
+            n_layers=N)
+        eps1, eps2 = optical.eps_pair("Cr", 7.19, "C", 2.26, lam)
+    except Exception as exc:  # pragma: no cover
+        pytest.skip(f"xraydb unavailable: {exc}")
+    d = qmodels.layer_thicknesses(model, q0, p, rho, N)
+    R_mx = matrix.reflectivity_matrix(lam, theta, beta, eps1, eps2, d, "s")
+
+    i_an = np.trapezoid(R_an, lam)
+    i_mx = np.trapezoid(R_mx, lam)
+    # peaks agree to ~5% and integrated reflectivity to ~15% (coupled-wave
+    # approximation vs. exact recursion), mirroring the paper's tanh result.
+    assert np.isclose(R_an.max(), R_mx.max(), rtol=0.05)
+    assert np.isclose(i_an, i_mx, rtol=0.15)

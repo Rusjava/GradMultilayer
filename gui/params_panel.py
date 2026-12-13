@@ -131,7 +131,7 @@ class ParamsPanel(QWidget):
         self.rho.setRange(0.01, 10.0)
         self.rho.setDecimals(3)
         self.rho.setValue(1.1)
-        model_form.addRow("ρ (tanh only)", self.rho)
+        model_form.addRow("ρ (offset)", self.rho)
         outer.addWidget(model_group)
 
         # -- overlays ------------------------------------------------------
@@ -172,8 +172,10 @@ class ParamsPanel(QWidget):
             self.rho2.setValue(r2)
 
     def _on_model_changed(self, model):
-        # rho only matters for the tanh model
-        self.rho.setEnabled(model == "tanh")
+        # WKB overlay follows wkbrefl.f90, which is tanh-specific.
+        self.ov_wkb.setEnabled(model == "tanh")
+        if model != "tanh" and self.ov_wkb.isChecked():
+            self.ov_wkb.setChecked(False)
 
     def set_model(self, model):
         self.model.setCurrentText(model)

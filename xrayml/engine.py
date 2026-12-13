@@ -6,7 +6,7 @@ unit-testable.
 
 import numpy as np
 
-from . import optical, analytic, wkb, matrix, integrals, qmodels, units
+from . import optical, analytic, wkb, matrix, integrals, qmodels, units, coupled
 
 
 def build_optical(lam_nm, sym1, rho1, sym2, rho2, theta_deg, beta,
@@ -33,12 +33,24 @@ def build_optical(lam_nm, sym1, rho1, sym2, rho2, theta_deg, beta,
 
 
 def analytic_spectrum(model, lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
-                      q0, p, rho, polarization="s"):
-    """Exact analytic reflectivity R(lambda) for ``model``."""
+                      q0, p, rho, polarization="s", n_layers=None):
+    """Exact reflectivity R(lambda) for ``model``.
+
+    ``tanh`` uses the closed-form Gauss-hypergeometric solution; ``linear`` and
+    ``cuberoot`` use the direct numerical solution of the coupled-wave
+    boundary-value problem (:func:`xrayml.coupled.spectrum`), integrated over
+    the structure depth given by ``n_layers`` (so it matches the matrix method).
+    """
     _, _, mu, B = build_optical(lam_nm, sym1, rho1, sym2, rho2,
                                 theta_deg, beta, polarization)
-    k = units.wave_number(lam_nm)
-    return analytic.spectrum(model, k, mu, B, q0, p, rho)
+    if model == "tanh":
+        k = units.wave_number(lam_nm)
+        return analytic.spectrum(model, k, mu, B, q0, p, rho)
+    if n_layers is None:
+        n_layers = 500
+    z_max = qmodels.layer_positions(model, q0, p, rho, n_layers)[-1]
+    return coupled.spectrum(model, lam_nm, mu, B, q0, p, rho, theta_deg,
+                            polarization, z_max=z_max)
 
 
 def wkb_spectrum(lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
@@ -98,7 +110,7 @@ def compute(model, lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
 
     results["analytic"] = analytic_spectrum(
         model, lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
-        q0, p, rho, polarization)
+        q0, p, rho, polarization, n_layers=n_layers)
 
     if "wkb" in overlays:
         results["wkb"] = wkb_spectrum(

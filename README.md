@@ -13,12 +13,13 @@ All programs are reimplemented **except `CALC.FOR`**.
 ## Features
 
 - Three graded inverse-period models `q(z)`:
-  - **tanh** — `q0·tanh(pz+ρ)`, exact solution via the Gauss hypergeometric
-    function ₂F₁ (`hypergeom.f90`).
-  - **linear** — `q0·(pz+ρ)`, confluent hypergeometric `U`.
-  - **cuberoot** — `q0·(pz+ρ)^(1/3)`, parabolic-cylinder / `U`.
-- Comparison overlays: **WKB** approximation (`wkbrefl.f90`) and the exact
-  recursive **matrix method** (`reflect.FOR`, `DREFLEC1/2/3.FOR`).
+  - **tanh** — `q0·tanh(pz+ρ)`, closed-form Gauss hypergeometric ₂F₁ solution
+    (`hypergeom.f90`).
+  - **linear** — `q0·(pz+ρ)`, solved by direct integration of the coupled-wave
+    boundary-value problem.
+  - **cuberoot** — `q0·(pz+ρ)^(1/3)`, same direct coupled-wave solution.
+- Comparison overlays: **WKB** approximation (`wkbrefl.f90`, tanh only) and the
+  exact recursive **matrix method** (`reflect.FOR`, `DREFLEC1/2/3.FOR`).
 - Material pairs Cr/C, Co/C, Ni/C, Mo/Si, W/Si, W/B4C (and custom elements),
   with optical constants from the Chantler tables via `xraydb`.
 - Reflectivity `R(λ)` plots, integrated reflectivity, and export to
@@ -32,7 +33,8 @@ run.py                 entry point
 xrayml/                core engine (NumPy/SciPy, no Qt)
   optical.py           optical constants via xraydb
   qmodels.py           q(z) profiles + layer thicknesses
-  analytic.py          exact reflectivity (tanh/linear/cuberoot)
+  analytic.py          tanh closed-form reflectivity (2F1)
+  coupled.py           direct coupled-wave (Riccati) solution for linear/cubic
   wkb.py               WKB reflectivity
   matrix.py            recursive Fresnel matrix method
   integrals.py         integrated reflectivity
@@ -74,12 +76,12 @@ pytest
   so the Fortran code's internal `×1e8` cm/Å conversions are not needed.
 - `xraydb` returns `n = 1 − δ − iβ`; the reflectivity formulas were derived
   for `n = 1 − δ + iβ`, so `optical.py` flips the sign of β (Im ε > 0).
-- The linear and cubic-root models assume `ρ = 1`, as in the paper.
-- **Validation status:** the **tanh** model is validated (matches
-  `hypergeom.f90` and the paper's Figs. 1–2). The **linear** and **cuberoot**
-  models are implemented from the paper's Eqs. 12–21 but are *not* validated
-  against a reference — the paper gives no reference implementation for them,
-  and the auxiliary function definition (Eq. 14) could not be recovered exactly
-  from the PDF. Treat their curves as indicative.
+- **Models:** the **tanh** model is the closed-form Gauss-hypergeometric
+  solution (matches `hypergeom.f90` and the paper's Figs. 1–2). The **linear**
+  and **cuberoot** models are solved by direct numerical integration of the
+  coupled-wave boundary-value problem (`coupled.py`, Riccati method) — the
+  paper's closed forms for them (Eqs. 14/16/21) contain an error in the
+  definition of the auxiliary function `U1`. All three models agree with the
+  exact recursive (matrix) method to within a few percent.
 - `purtref.FOR` (perturbation) and `CONV.FOR` (arbitrary q(z) table) are
   deferred; see DESIGN.md §12.

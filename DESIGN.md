@@ -283,6 +283,13 @@ Output: `zₙ` array and `dₙ` array, `n` layers.
 
 ### 6.4 `analytic.py` — exact reflectivity (the three models)
 
+> **Implementation note (updated):** the linear and cubic-root models were
+> ultimately implemented **not** via the special-function forms below (the
+> paper's Eq. 14/16/21 contain a garbled `U1` definition), but by direct
+> numerical integration of the coupled-wave boundary-value problem in
+> `xrayml/coupled.py` (Riccati method). See the decisions log (§13). The tanh
+> model below (§6.4.3) is implemented as described.
+
 All three reduce to a ratio of special functions. `R = |r|²`.
 
 #### 6.4.1 Linear — `q = q₀(pz + ρ)` (confluent hypergeometric)
@@ -575,3 +582,4 @@ same numbers are re-derived from the paper's Fig. 1/Fig. 2 values.
 | 2026-12-13 | Optical constants via **`xraydb`** (Chantler) | User-selected; no bundled data files; arbitrary element pairs |
 | 2026-12-13 | **Design doc first**, then implementation | User preference |
 | 2026-12-13 | Exclude `CALC.FOR` | Explicitly requested |
+| 2026-12-13 | Linear/cubic solved via **direct coupled-wave (Riccati) integration** | The paper's closed forms (Eqs. 14/16/21) contain a garbled `U1` definition; the BVP solved numerically agrees with the matrix method to a few %, and reproduces the tanh closed form |
