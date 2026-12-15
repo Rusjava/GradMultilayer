@@ -15,9 +15,10 @@ All programs are reimplemented **except `CALC.FOR`**.
 - Three graded inverse-period models `q(z)`:
   - **tanh** — `q0·tanh(pz+ρ)`, closed-form Gauss hypergeometric ₂F₁ solution
     (`hypergeom.f90`).
-  - **linear** — `q0·(pz+ρ)`, solved by direct integration of the coupled-wave
-    boundary-value problem.
-  - **cuberoot** — `q0·(pz+ρ)^(1/3)`, same direct coupled-wave solution.
+  - **linear** — `q0·(pz+ρ)`, closed-form confluent-hypergeometric solution
+    (paper Eq. 16, with the corrected `ν = ik²√(μ²−4B²)/(4pq₀)`).
+  - **cuberoot** — `q0·(pz+ρ)^(1/3)`, solved by direct integration of the
+    coupled-wave boundary-value problem.
 - Comparison overlays: **WKB** approximation (`wkbrefl.f90`, all models), the
   first-order **perturbation** (`purtref.FOR`, all models), and the exact
   recursive **matrix method** (`reflect.FOR`, `DREFLEC1/2/3.FOR`).
@@ -108,9 +109,10 @@ GPL-3.0-or-later. See [LICENSE](LICENSE).
   for `n = 1 − δ + iβ`, so `optical.py` flips the sign of β (Im ε > 0).
 - **Models:** the **tanh** model is the closed-form Gauss-hypergeometric
   solution (matches `hypergeom.f90` and the paper's Figs. 1–2). The **linear**
-  and **cuberoot** models are solved by direct numerical integration of the
-  coupled-wave boundary-value problem (`coupled.py`, Riccati method) — the
-  paper's closed forms for them (Eqs. 14/16/21) contain an error in the
-  definition of the auxiliary function `U1`. All three models agree with the
-  exact recursive (matrix) method to within a few percent.
+  model is the paper's Eq. (16) closed form with the corrected parameter
+  `ν = ik²√(μ²−4B²)/(4pq₀)` and the auxiliary function
+  `U₁(a,c,y) = −eʸ U(c−a,c,−y)` (the PDF misprints the radical in `ν`). The
+  **cuberoot** model is solved by direct numerical integration of the
+  coupled-wave boundary-value problem (`coupled.py`, Riccati method). All three
+  agree with the exact recursive (matrix) method to within a few percent.
 - `CONV.FOR` (arbitrary q(z) table) is deferred; see DESIGN.md §12.

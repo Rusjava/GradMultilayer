@@ -80,11 +80,12 @@ exactly as the paper reports.</p>
 the paper.</p>
 <p><b>Models:</b> the tanh (hypergeometric) model reproduces the paper's
 Figs. 1–2 and matches the original <code>hypergeom.f90</code> program. The
-linear and cubic-root models are solved by direct numerical integration of the
-coupled-wave boundary-value problem (Riccati method) — because the paper's
-closed-form expressions for them (Eqs. 14, 16, 21) contain an error in the
-definition of the auxiliary function <code>U1</code>. All three models agree
-with the exact recursive (matrix) method to within a few percent.</p>
+linear model is the paper's Eq. 16 closed form (with the corrected parameter
+<code>ν = ik²√(μ²−4B²)/(4pq₀)</code> and the auxiliary function
+<code>U₁(a,c,y) = −eʸ U(c−a,c,−y)</code>). The cubic-root model is solved by
+direct numerical integration of the coupled-wave boundary-value problem.
+All three models agree with the exact recursive (matrix) method to within a
+few percent.</p>
 <p><b>Perturbation (purtref):</b> the first-order distorted-wave Born
 approximation. It is valid inside the reflectivity band and diverges (clipped
 at R = 1) near the band edges, where first-order theory breaks down. Its

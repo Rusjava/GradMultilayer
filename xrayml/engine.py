@@ -37,14 +37,15 @@ def analytic_spectrum(model, lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
                       q0, p, rho, polarization="s", n_layers=None):
     """Exact reflectivity R(lambda) for ``model``.
 
-    ``tanh`` uses the closed-form Gauss-hypergeometric solution; ``linear`` and
-    ``cuberoot`` use the direct numerical solution of the coupled-wave
-    boundary-value problem (:func:`xrayml.coupled.spectrum`), integrated over
-    the structure depth given by ``n_layers`` (so it matches the matrix method).
+    ``tanh`` and ``linear`` use the closed-form solutions (Gauss 2F1 and the
+    paper's Eq. 16 respectively). ``cuberoot`` uses the direct numerical
+    solution of the coupled-wave boundary-value problem
+    (:func:`xrayml.coupled.spectrum`), integrated over the structure depth given
+    by ``n_layers`` (so it matches the matrix method).
     """
     _, _, mu, B = build_optical(lam_nm, sym1, rho1, sym2, rho2,
                                 theta_deg, beta, polarization)
-    if model == "tanh":
+    if model in ("tanh", "linear"):
         k = units.wave_number(lam_nm)
         return analytic.spectrum(model, k, mu, B, q0, p, rho)
     if n_layers is None:

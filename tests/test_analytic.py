@@ -31,12 +31,13 @@ def test_tanh_matches_hypergeom_structure():
 
 
 def test_models_registry():
-    assert set(analytic.MODELS) == {"tanh"}
+    assert set(analytic.MODELS) == {"tanh", "linear"}
 
 
 @pytest.mark.parametrize("model", ["linear", "cuberoot"])
 def test_coupled_matches_matrix(model):
-    """The coupled-wave solution agrees with the exact matrix method."""
+    """The analytic (linear, Eq. 16) / coupled-wave (cuberoot) solution agrees
+    with the exact matrix method."""
     theta, beta, q0, p, rho, N = 5.0, 0.4, 1.3, 1e-3, 1.0, 800
     lam = np.linspace(0.15, 0.42, 40)
     try:
@@ -51,7 +52,7 @@ def test_coupled_matches_matrix(model):
 
     i_an = np.trapezoid(R_an, lam)
     i_mx = np.trapezoid(R_mx, lam)
-    # peaks agree to ~5% and integrated reflectivity to ~15% (coupled-wave
-    # approximation vs. exact recursion), mirroring the paper's tanh result.
+    # peaks agree to ~5% and integrated reflectivity to ~15%, mirroring the
+    # paper's tanh result.
     assert np.isclose(R_an.max(), R_mx.max(), rtol=0.05)
     assert np.isclose(i_an, i_mx, rtol=0.15)
