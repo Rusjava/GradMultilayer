@@ -17,8 +17,9 @@ All programs are reimplemented **except `CALC.FOR`**.
     (`hypergeom.f90`).
   - **linear** — `q0·(pz+ρ)`, closed-form confluent-hypergeometric solution
     (paper Eq. 16, with the corrected `ν = ik²√(μ²−4B²)/(4pq₀)`).
-  - **cuberoot** — `q0·(pz+ρ)^(1/3)`, solved by direct integration of the
-    coupled-wave boundary-value problem.
+  - **cuberoot** — `q0·(pz+ρ)^(1/3)`, closed-form parabolic-cylinder (Weber)
+    solution (paper Eqs. 17–21, with the spurious `e^(iy²/4)` of Eq. 18
+    corrected).
 - Comparison overlays: **WKB** approximation (`wkbrefl.f90`, all models), the
   first-order **perturbation** (`purtref.FOR`, all models), and the exact
   recursive **matrix method** (`reflect.FOR`, `DREFLEC1/2/3.FOR`).
@@ -39,8 +40,8 @@ run.py                 entry point
 xrayml/                core engine (NumPy/SciPy, no Qt)
   optical.py           optical constants via xraydb
   qmodels.py           q(z) profiles + layer thicknesses
-  analytic.py          tanh closed-form reflectivity (2F1)
-  coupled.py           direct coupled-wave (Riccati) solution for linear/cubic
+  analytic.py          tanh/linear/cubic closed-form reflectivity
+  coupled.py           direct coupled-wave (Riccati) solution (reference)
   perturbation.py      first-order perturbation (purtref.FOR)
   inverse.py           inverse problem (REVERS*.FOR): q(z) design + Eq. 43
   wkb.py               WKB reflectivity
@@ -112,7 +113,10 @@ GPL-3.0-or-later. See [LICENSE](LICENSE).
   model is the paper's Eq. (16) closed form with the corrected parameter
   `ν = ik²√(μ²−4B²)/(4pq₀)` and the auxiliary function
   `U₁(a,c,y) = −eʸ U(c−a,c,−y)` (the PDF misprints the radical in `ν`). The
-  **cuberoot** model is solved by direct numerical integration of the
-  coupled-wave boundary-value problem (`coupled.py`, Riccati method). All three
-  agree with the exact recursive (matrix) method to within a few percent.
+  **cuberoot** model is the paper's Eqs. 17–21 closed form with the
+  substitution error corrected: the spurious `e^(iy²/4)` in Eq. 18 is dropped,
+  so `b = U(y)` obeys the parabolic-cylinder (Weber) equation
+  `U″ + (y²/4 − a)U = 0`, `a = i/2 + 3k⁴B²/(2pq₀³)`, with solution
+  `D_ν(y e^(iπ/4))`, `ν = ia − 1/2`. All three agree with the exact recursive
+  (matrix) method to within a few percent.
 - `CONV.FOR` (arbitrary q(z) table) is deferred; see DESIGN.md §12.

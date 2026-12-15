@@ -31,13 +31,13 @@ def test_tanh_matches_hypergeom_structure():
 
 
 def test_models_registry():
-    assert set(analytic.MODELS) == {"tanh", "linear"}
+    assert set(analytic.MODELS) == {"tanh", "linear", "cuberoot"}
 
 
 @pytest.mark.parametrize("model", ["linear", "cuberoot"])
-def test_coupled_matches_matrix(model):
-    """The analytic (linear, Eq. 16) / coupled-wave (cuberoot) solution agrees
-    with the exact matrix method."""
+def test_closed_form_matches_matrix(model):
+    """The exact closed forms (linear Eq. 16; corrected cubic Weber solution)
+    agree with the exact matrix method."""
     theta, beta, q0, p, rho, N = 5.0, 0.4, 1.3, 1e-3, 1.0, 800
     lam = np.linspace(0.15, 0.42, 40)
     try:

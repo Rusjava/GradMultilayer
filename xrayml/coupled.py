@@ -1,9 +1,10 @@
 """Numerical solution of the coupled-wave equations (Riccati method).
 
-The paper's exact solutions for the linear and cubic-root graded models
-(Eqs. 14, 16, 21) could not be reproduced reliably because the definition of
-the auxiliary function ``U1`` (Eq. 14) is garbled in the PDF text layer. This
-module instead solves the underlying boundary-value problem *directly*.
+The paper's exact solutions are now implemented in :mod:`xrayml.analytic`
+(linear via Eq. 16, cubic-root via the corrected Weber-function form).  This
+module solves the same underlying boundary-value problem *directly*, and is
+retained as an independent reference against which the closed forms are
+validated.
 
 The coupled-wave system (paper Eq. 7) is reduced to a first-order Riccati
 equation for the local reflection coefficient ``r(z) = b-(z)/b+(z)``::

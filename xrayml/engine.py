@@ -7,7 +7,7 @@ unit-testable.
 import numpy as np
 
 from . import (optical, analytic, wkb, matrix, integrals, qmodels, units,
-                coupled, perturbation)
+                perturbation)
 
 
 def build_optical(lam_nm, sym1, rho1, sym2, rho2, theta_deg, beta,
@@ -37,22 +37,16 @@ def analytic_spectrum(model, lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
                       q0, p, rho, polarization="s", n_layers=None):
     """Exact reflectivity R(lambda) for ``model``.
 
-    ``tanh`` and ``linear`` use the closed-form solutions (Gauss 2F1 and the
-    paper's Eq. 16 respectively). ``cuberoot`` uses the direct numerical
-    solution of the coupled-wave boundary-value problem
-    (:func:`xrayml.coupled.spectrum`), integrated over the structure depth given
-    by ``n_layers`` (so it matches the matrix method).
+    ``tanh``, ``linear`` and ``cuberoot`` all use the closed-form solutions
+    (Gauss 2F1, the paper's Eq. 16 and the corrected cubic-root Weber-function
+    solution respectively).
     """
     _, _, mu, B = build_optical(lam_nm, sym1, rho1, sym2, rho2,
                                 theta_deg, beta, polarization)
-    if model in ("tanh", "linear"):
+    if model in ("tanh", "linear", "cuberoot"):
         k = units.wave_number(lam_nm)
         return analytic.spectrum(model, k, mu, B, q0, p, rho)
-    if n_layers is None:
-        n_layers = 500
-    z_max = qmodels.layer_positions(model, q0, p, rho, n_layers)[-1]
-    return coupled.spectrum(model, lam_nm, mu, B, q0, p, rho, theta_deg,
-                            polarization, z_max=z_max)
+    raise ValueError(f"unknown model {model!r}")
 
 
 def wkb_spectrum(model, lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,

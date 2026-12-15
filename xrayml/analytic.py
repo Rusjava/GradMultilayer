@@ -1,4 +1,4 @@
-"""Exact analytic reflectivity for the tanh and linear graded models.
+"""Exact analytic reflectivity for the tanh, linear and cubic-root models.
 
 Each routine returns the *complex* reflection amplitude ``r`` for a single
 wavelength (specified through the wave number ``k``), so that ``R = |r|^2``.
@@ -9,9 +9,8 @@ wavelength (specified through the wave number ``k``), so that ``R = |r|^2``.
   ``sqrt(4 mu^2 - B^2)``) and the auxiliary function
   ``U1(a,c,y) = -e^y U(c-a, c, -y)`` (paper Eq. 14), where ``U`` is the
   standard Tricomi function.
-
-The cubic-root model is solved in :mod:`xrayml.coupled` (numerical solution of
-the coupled-wave boundary-value problem).
+* ``reflectivity_cuberoot`` is the paper's cubic-root case (Eqs. 17-21) with
+  the corrected substitution (see its docstring).
 """
 
 import numpy as np
@@ -85,10 +84,58 @@ def reflectivity_linear(k, mu, B, q0, p, rho_offset=None):
     return complex(mp.mpc(0, 1) * k * k * B / (2.0 * p * q0) * ratio)
 
 
+def reflectivity_cuberoot(k, mu, B, q0, p, rho_offset=None):
+    """Reflection amplitude for q(z) = q0*(p*z + rho)^(1/3), rho = 1.
+
+    This is the paper's cubic-root case (Eqs. 17-21) with the substitution
+    error corrected.  The PDF's Eq. (18) carries a spurious ``e^{i y^2/4}``
+    factor: with ``b(z) = U(y)`` (no exponential) the coupled-wave equation
+    (Eq. 8) reduces to the parabolic-cylinder (Weber) equation
+
+        U'' + (y^2/4 - a) U = 0,     a = i/2 + 3 k^4 B^2 / (2 p q0^3),   (19)
+
+    with the variable ``y = A ((p z + 1)^(2/3) - mu k^2 / q0^2)``,
+    ``A = sqrt(3 q0 / (2 p))``.  The solution decaying as z -> +inf (Im y < 0
+    along the physical path) is the Weber function
+
+        U(y) = D_nu(y e^{i pi/4}),   nu = i a - 1/2 = -1 + 3 i k^4 B^2/(2 p q0^3).
+
+    (The PDF's Eq. (20) ``e^{i y^2/4} U1(alpha,1/2,-i y^2/2)`` is the wrong
+    branch of the same equation -- it satisfies the companion equation
+    ``U'' + i y U' + 2 i alpha U = 0``, not (19).)  With the derivative
+    ``D_nu'(z) = z/2 D_nu(z) - D_{nu+1}(z)`` the logarithmic derivative at the
+    surface is ``b'(0)/b(0) = y'(0) e^{i pi/4} [ z0/2 - D_{nu+1}(z0)/D_nu(z0) ]``,
+    ``z0 = y0 e^{i pi/4}``, and the reflection amplitude follows from the
+    boundary condition (Eq. 9/10).  The result matches the matrix method.
+    """
+    del rho_offset  # rho = 1 is assumed by the paper
+    import mpmath as mp
+    k, q0, p = mp.mpf(k), mp.mpf(q0), mp.mpf(p)
+    mu, B = mp.mpc(mu), mp.mpc(B)
+
+    A = mp.sqrt(3.0 * q0 / (2.0 * p))
+    e = mp.exp(mp.mpc(0, 1) * mp.pi / 4.0)          # e^{i pi/4}
+    c0 = mu * k * k / (q0 * q0)
+    y0 = A * (1.0 - c0)
+    yp0 = (mp.mpf(2) / 3.0) * A * p                 # y'(0)
+    a = mp.mpc(0, 1) / 2.0 + 3.0 * k ** 4 * B * B / (2.0 * p * q0 ** 3)
+    nu = mp.mpc(0, 1) * a - mp.mpf(1) / 2.0         # = -1 + 3 i k^4 B^2/(2 p q0^3)
+
+    z0 = y0 * e
+    Dn = mp.pcfd(nu, z0)
+    Dn1 = mp.pcfd(nu + 1.0, z0)
+    bpb = yp0 * e * (z0 / 2.0 - Dn1 / Dn)           # b'(0)/b(0)
+
+    D = q0 * q0 - mu * k * k
+    r = mp.mpc(0, 1) * k * k * B / q0 / (mp.mpc(0, 1) * D / (2.0 * q0) - bpb)
+    return complex(r)
+
+
 #: name -> function(k, mu, B, q0, p, rho_offset) -> complex r
 MODELS = {
     "tanh": reflectivity_tanh,
     "linear": reflectivity_linear,
+    "cuberoot": reflectivity_cuberoot,
 }
 
 

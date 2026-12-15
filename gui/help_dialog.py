@@ -26,7 +26,7 @@ material 1.</p>
 <tr><th>Model</th><th>q(z)</th><th>Exact solution</th></tr>
 <tr><td>tanh</td><td>q0·tanh(pz+ρ)</td><td>Gauss hypergeometric ₂F₁</td></tr>
 <tr><td>linear</td><td>q0·(pz+ρ)</td><td>confluent hypergeometric U</td></tr>
-<tr><td>cuberoot</td><td>q0·(pz+ρ)^(1/3)</td><td>parabolic-cylinder / U</td></tr>
+<tr><td>cuberoot</td><td>q0·(pz+ρ)^(1/3)</td><td>parabolic-cylinder (Weber D)</td></tr>
 </table>
 
 <h2>Parameters</h2>
@@ -82,8 +82,12 @@ the paper.</p>
 Figs. 1–2 and matches the original <code>hypergeom.f90</code> program. The
 linear model is the paper's Eq. 16 closed form (with the corrected parameter
 <code>ν = ik²√(μ²−4B²)/(4pq₀)</code> and the auxiliary function
-<code>U₁(a,c,y) = −eʸ U(c−a,c,−y)</code>). The cubic-root model is solved by
-direct numerical integration of the coupled-wave boundary-value problem.
+<code>U₁(a,c,y) = −eʸ U(c−a,c,−y)</code>). The cubic-root model is the paper's
+Eqs. 17–21 closed form with the substitution error corrected: the spurious
+<code>e^(iy²/4)</code> factor in Eq. 18 is dropped, so <code>b = U(y)</code>
+satisfies the parabolic-cylinder (Weber) equation
+<code>U″ + (y²/4 − a)U = 0</code> with <code>a = i/2 + 3k⁴B²/(2pq₀³)</code>, and
+the solution is <code>D_ν(y e^(iπ/4))</code>, <code>ν = ia − 1/2</code>.
 All three models agree with the exact recursive (matrix) method to within a
 few percent.</p>
 <p><b>Perturbation (purtref):</b> the first-order distorted-wave Born
