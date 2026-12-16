@@ -21,11 +21,6 @@ def _cq(t, h):
     return (1.0 - tmp) / (1.0 + tmp)
 
 
-def _cqp(t):
-    """1 / (1 - t^2)."""
-    return 1.0 / (1.0 - t * t)
-
-
 def _cgamma(t, q0, ro, mu, B, k):
     """Local WKB extinction coefficient (wkbrefl.f90 ``cgamma``)."""
     a = (mu - q0 * q0 * _cq(t, ro) * _cq(t, ro) / (k * k)) / (B * 2.0)
@@ -91,23 +86,29 @@ def _csum(x1, x2, mu, B, k, q0, ro):
 def _assemble(a, ps, ps1):
     """Assemble the reflection amplitude from A, the phase ``ps`` and ``ps1``.
 
-    ``r = (1 + X(a+rt)) / (a+rt + X)`` with ``X = (1 - e^{ps1}) e^{ps}`` and
+    ``r = (1 + X(a+rt)) / (a+rt + X)`` with ``X = sqrt(1 - e^{ps1}) e^{ps}`` and
     ``rt = sqrt(A^2 - 1)`` (branch chosen by the sign of the real part).
-    ``Re(ps1)`` is clipped so ``e^{ps1}`` does not overflow at the band centre,
-    and the ratio is evaluated in whichever form keeps the exponential bounded
-    (``e^{-ps}`` when ``Re(ps) > 0``, ``e^{ps}`` otherwise).
+
+    The resonant amplitude factor is ``sqrt(1 - e^{ps1})`` = the square root of
+    the barrier reflection *probability* ``1 - e^{-2 alpha}`` (ps1 = -2 alpha);
+    the paper/Fortran drop the square root, which systematically distorts the
+    amplitude in the small-action regime.  ``Re(ps1)`` is clipped so
+    ``e^{ps1}`` does not overflow at the band centre, and the ratio is
+    evaluated in whichever form keeps the exponential bounded (``e^{-ps}`` when
+    ``Re(ps) > 0``, ``e^{ps}`` otherwise).
     """
     rt = np.sqrt(a * a - 1.0)
     if np.real(rt) * np.real(a) <= 0.0:
         rt = -rt
     ps1 = np.clip(np.real(ps1), -50.0, 50.0) + 1j * np.imag(ps1)
 
+    w = np.sqrt(1.0 - np.exp(ps1))   # reflection amplitude sqrt(1 - e^{-2 alpha})
     if np.real(ps) > 0.0:
         # e^{ps} grows -> use the decaying e^{-ps}
-        invX = np.exp(-ps) / (1.0 - np.exp(ps1))
+        invX = np.exp(-ps) / w
         return (invX + (a + rt)) / (1.0 + (a + rt) * invX)
     # e^{ps} decays -> use the original form
-    X = (1.0 - np.exp(ps1)) * np.exp(ps)
+    X = w * np.exp(ps)
     return (1.0 + X * (a + rt)) / (a + rt + X)
 
 
@@ -115,9 +116,16 @@ def reflectivity_wkb(k, mu, B, q0, p, ro):
     """Complex reflection amplitude for the WKB approximation (single k)."""
     y1 = 0.0 + 0.0j
     x2 = _croot(k, mu, B, q0, ro, False)
-    y3 = k * np.sqrt(np.real(mu)) / q0
     ps = 2.0j * _csum(x2, y1, mu, B, k, q0, ro) / p - 1j * np.pi / 2.0
-    ps1 = -2.0 * np.pi * k * k * B * B / mu * _cqp(y3) / p / q0
+
+    # exact action int sqrt(-f0) dz over the two turning points (the paper's
+    # Eq. (40) analytic estimate is 2x too large).
+    q_lo = k * np.sqrt(mu - 2.0 * B)
+    q_hi = k * np.sqrt(mu + 2.0 * B)
+    alpha = _line_integral_q(
+        lambda q: _gamma_q(q, k, mu, B) * qmodels.dz_dq("tanh", q, q0, p, ro),
+        q_lo, q_hi)
+    ps1 = -2.0 * alpha
 
     a = _cqa(0.0 + 0.0j, q0, ro, mu, B, k)
     return _assemble(a, ps, ps1)
@@ -155,27 +163,26 @@ def reflectivity_wkb_generic(model, k, mu, B, q0, p, rho):
     """Complex WKB reflection amplitude for a general q(z) model.
 
     Turning points ``q = k sqrt(mu -/+ 2B)`` are found from the closed-form
-    ``z(q)``; the phase ``psi = int gamma' dz`` is evaluated as a line integral
-    over q (avoids the q=0 branch point).
+    ``z(q)``; the phase ``psi = int gamma' dz`` and action ``alpha = int gamma dz``
+    are evaluated as line integrals over q (avoids the q=0 branch point).
 
-    The action ``alpha`` is the paper's Eq. (40) estimate
-    ``pi k^2 B^2 (dz/dq)/Re(mu)`` evaluated at the turning point
-    ``q = k sqrt(Re mu)`` -- the same estimate used by ``wkbrefl.f90`` (the
-    tanh path).  Note this is twice the exact ``int sqrt(-f0) dz``; the factor
-    of two is what the WKB reflectivity formula (Eq. 36) was validated against,
-    so the analytic estimate (not the exact integral) is the correct action to
-    use here.
+    The action is the exact ``int sqrt(-f0) dz``.  (The paper's Eq. (40)
+    analytic estimate ``pi k^2 B^2 (dz/dq)/Re(mu)`` is twice this, but the
+    reflectivity formula Eq. (36) requires the exact action together with the
+    square-root amplitude ``sqrt(1 - e^{-2 alpha})``.)
     """
     q_surf = qmodels.PROFILES[model](0.0, q0, p, rho)
     a0 = (mu - q_surf * q_surf / (k * k)) / (2.0 * B)
 
     q_lo = k * np.sqrt(mu - 2.0 * B)   # near turning point q(z2)
+    q_hi = k * np.sqrt(mu + 2.0 * B)   # far turning point q(z1)
 
     psi = _line_integral_q(
         lambda q: _gamma_prime_q(q, k, mu, B) * qmodels.dz_dq(model, q, q0, p, rho),
         q_surf, q_lo)
-    q_turn = k * np.sqrt(np.real(mu))
-    alpha = np.pi * k * k * B * B / mu * qmodels.dz_dq(model, q_turn, q0, p, rho)
+    alpha = _line_integral_q(
+        lambda q: _gamma_q(q, k, mu, B) * qmodels.dz_dq(model, q, q0, p, rho),
+        q_lo, q_hi)
 
     ps = 2.0j * psi - 1j * np.pi / 2.0
     ps1 = -2.0 * alpha
