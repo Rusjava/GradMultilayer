@@ -12,6 +12,14 @@ The ODEs (paper Eqs. 46 and 47)::
     wavelength : dz/dq = -(Re mu)^2 / (2 pi |B|^2 q^2) * ln[ (1-r(1+e^{4psi}))/(1-r(1-e^{4psi})) ]
     angle      : dz/dq = -q^2 / (2 pi k^4 |B|^2)   * ln[ (1-r(1+e^{4psi}))/(1-r(1-e^{4psi})) ]
 
+The ``1/(2 pi)`` prefactor corresponds to the paper's Eq. (40) action estimate
+``alpha = pi k^2 B^2 |dz/dq| / Re(mu)`` (twice the exact ``int sqrt(-f0) dz``).
+This is kept deliberately: the inverse model uses ``tanh(alpha)`` (Eq. 44), and
+``tanh(2 alpha_exact) ~ 1 - e^{-2 alpha_exact}``, so the doubled action
+compensates the ``tanh`` vs ``1 - e^{-2 alpha}`` convention and gives the
+correct profile depth (switching to the exact action doubles ``dz/dq`` and
+overshoots the target reflectivity).
+
 with ``q = k sqrt(Re mu)`` (Bragg condition), ``psi = Im(mu) q z / (2 Re mu)``
 the accumulated absorption phase, and ``r = target reflectivity`` (0 < r < 1).
 
