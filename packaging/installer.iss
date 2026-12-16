@@ -11,7 +11,7 @@
 ; selection page) and offers an optional desktop shortcut (a "Tasks" checkbox).
 
 #define MyAppName "Graded Multilayer Reflectivity"
-#define MyAppVersion "1.0.2"
+#define MyAppVersion "1.0.3"
 #define MyAppPublisher "R. M. Feshchenko"
 #define MyAppExeName "GradMultilayer.exe"
 

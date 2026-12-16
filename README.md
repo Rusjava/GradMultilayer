@@ -121,4 +121,11 @@ GPL-3.0-or-later. See [LICENSE](LICENSE).
   assume `ρ = 1` (the offset is absorbed into `q₀` and `p`), so the engine
   fixes `ρ = 1` and the GUI disables the field for those models. All three
   agree with the exact recursive (matrix) method to within a few percent.
+- **WKB:** the semiclassical reflectivity (Eq. 36) is evaluated with two
+  corrections to the paper/Fortran: the resonant amplitude factor is
+  `√(1 − e^(−2α))` (the square root of the barrier reflection probability), not
+  `1 − e^(−2α)`, and the action `α` is the exact `∫√(−f₀) dz` rather than
+  Eq. (40)'s doubled estimate `πk²B²(dz/dq)/Re(μ)` (which is 2× the exact
+  integral). Together these bring the WKB peaks to within ~0.8–1.5× of the
+  exact solution.
 - `CONV.FOR` (arbitrary q(z) table) is deferred; see DESIGN.md §12.

@@ -15,6 +15,6 @@ the paper's units. ``CALC.FOR`` is intentionally not reimplemented.
 from . import (units, optical, qmodels, analytic, wkb, matrix, integrals,
                engine, coupled, perturbation, inverse)
 
-__version__ = "1.0.2"
+__version__ = "1.0.3"
 __all__ = ["units", "optical", "qmodels", "analytic", "wkb", "matrix",
            "integrals", "engine", "coupled", "perturbation", "inverse"]

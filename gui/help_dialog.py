@@ -91,6 +91,13 @@ satisfies the parabolic-cylinder (Weber) equation
 the solution is <code>D_ν(y e^(iπ/4))</code>, <code>ν = ia − 1/2</code>.
 All three models agree with the exact recursive (matrix) method to within a
 few percent.</p>
+<p><b>WKB approximation:</b> the semiclassical reflectivity (paper Eq. 36) is
+evaluated with two corrections to the paper/Fortran: the resonant amplitude
+factor is <code>√(1 − e^(−2α))</code> (the square root of the barrier
+reflection probability), not <code>1 − e^(−2α)</code>, and the action α is the
+exact <code>∫√(−f₀) dz</code> rather than Eq. (40)'s doubled estimate
+<code>πk²B²(dz/dq)/Re(μ)</code>. These bring the WKB peaks to within ~0.8–1.5×
+of the exact solution (the uncorrected formula is off by ~2–5×).</p>
 <p><b>Perturbation (purtref):</b> the first-order distorted-wave Born
 approximation. It is valid inside the reflectivity band and diverges (clipped
 at R = 1) near the band edges, where first-order theory breaks down. Its
