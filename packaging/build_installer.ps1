@@ -54,5 +54,5 @@ Write-Host "Compiling installer with Inno Setup ($Iscc)..." -ForegroundColor Cya
 & $Iscc (Join-Path $ProjectRoot "packaging\installer.iss")
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed" }
 
-$Setup = Join-Path $ProjectRoot "packaging\output\GradMultilayer-1.0.1-setup.exe"
+$Setup = Join-Path $ProjectRoot "packaging\output\GradMultilayer-1.0.2-setup.exe"
 Write-Host "Installer created: $Setup" -ForegroundColor Green
