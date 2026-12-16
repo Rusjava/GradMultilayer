@@ -45,15 +45,17 @@ def test_generic_wkb_finite():
 
 
 def test_numerical_alpha_is_half_analytic():
-    """Cross-check: the exact action int(sqrt(-f0)) is half wkbrefl.f90's
-    analytic estimate (the known factor-of-2 in that program)."""
+    """Cross-check: the exact action int(sqrt(-f0)) is half the paper's
+    Eq. (40) analytic estimate.  The WKB reflectivity formula (Eq. 36) is
+    validated against Eq. (40), so ``reflectivity_wkb_generic`` uses Eq. (40);
+    the exact integral is retained here only as a numerical cross-check."""
     from xrayml import qmodels
     lam, k = 4.7, 2 * np.pi / 4.7
     mu = 1.0 - 2e-4 + 1j * 1e-5
     B = 1e-4 + 0j
     q0, p, rho = 1.4, 1e-3, 1.58
 
-    # analytic estimate (wkbrefl.f90 ps1 = -2 * alpha_analytic)
+    # analytic estimate (wkbrefl.f90 ps1 = -2 * alpha_analytic, paper Eq. 40)
     y3 = k * np.sqrt(np.real(mu)) / q0
     alpha_analytic = np.pi * k * k * B * B / mu * (1.0 / (1.0 - y3 * y3)) / p / q0
 

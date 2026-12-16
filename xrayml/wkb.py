@@ -155,25 +155,27 @@ def reflectivity_wkb_generic(model, k, mu, B, q0, p, rho):
     """Complex WKB reflection amplitude for a general q(z) model.
 
     Turning points ``q = k sqrt(mu -/+ 2B)`` are found from the closed-form
-    ``z(q)``; the phase ``psi = int gamma' dz`` and action ``alpha = int gamma dz``
-    are evaluated as line integrals over q (avoids the q=0 branch point).
+    ``z(q)``; the phase ``psi = int gamma' dz`` is evaluated as a line integral
+    over q (avoids the q=0 branch point).
 
-    The action ``alpha`` is the exact ``int sqrt(-f0) dz``; note it is half the
-    analytic estimate ``pi k^2 B^2 (dz/dq)/Re(mu)`` used by ``wkbrefl.f90``
-    (the tanh path above), which is 2x too large.
+    The action ``alpha`` is the paper's Eq. (40) estimate
+    ``pi k^2 B^2 (dz/dq)/Re(mu)`` evaluated at the turning point
+    ``q = k sqrt(Re mu)`` -- the same estimate used by ``wkbrefl.f90`` (the
+    tanh path).  Note this is twice the exact ``int sqrt(-f0) dz``; the factor
+    of two is what the WKB reflectivity formula (Eq. 36) was validated against,
+    so the analytic estimate (not the exact integral) is the correct action to
+    use here.
     """
     q_surf = qmodels.PROFILES[model](0.0, q0, p, rho)
     a0 = (mu - q_surf * q_surf / (k * k)) / (2.0 * B)
 
     q_lo = k * np.sqrt(mu - 2.0 * B)   # near turning point q(z2)
-    q_hi = k * np.sqrt(mu + 2.0 * B)   # far turning point q(z1)
 
     psi = _line_integral_q(
         lambda q: _gamma_prime_q(q, k, mu, B) * qmodels.dz_dq(model, q, q0, p, rho),
         q_surf, q_lo)
-    alpha = _line_integral_q(
-        lambda q: _gamma_q(q, k, mu, B) * qmodels.dz_dq(model, q, q0, p, rho),
-        q_lo, q_hi)
+    q_turn = k * np.sqrt(np.real(mu))
+    alpha = np.pi * k * k * B * B / mu * qmodels.dz_dq(model, q_turn, q0, p, rho)
 
     ps = 2.0j * psi - 1j * np.pi / 2.0
     ps1 = -2.0 * alpha
