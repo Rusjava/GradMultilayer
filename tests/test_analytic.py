@@ -56,3 +56,24 @@ def test_closed_form_matches_matrix(model):
     # paper's tanh result.
     assert np.isclose(R_an.max(), R_mx.max(), rtol=0.05)
     assert np.isclose(i_an, i_mx, rtol=0.15)
+
+
+def test_fixed_rho():
+    """rho is forced to 1 for linear/cubic (their closed forms assume it)."""
+    assert engine.fixed_rho("linear", 1.58) == 1.0
+    assert engine.fixed_rho("cuberoot", 1.58) == 1.0
+    assert engine.fixed_rho("tanh", 1.58) == 1.58
+
+
+@pytest.mark.parametrize("model", ["linear", "cuberoot"])
+def test_rho_offset_ignored(model):
+    """The linear/cubic closed forms are independent of the rho offset."""
+    lam = np.linspace(0.15, 0.42, 30)
+    args = dict(theta_deg=5.0, beta=0.4, sym1="Cr", rho1=7.19, sym2="C",
+                rho2=2.26, q0=1.3, p=1e-3, polarization="s", n_layers=400)
+    try:
+        R1 = engine.analytic_spectrum(model, lam, rho=1.0, **args)
+        R2 = engine.analytic_spectrum(model, lam, rho=2.5, **args)
+    except Exception as exc:  # pragma: no cover
+        pytest.skip(f"xraydb unavailable: {exc}")
+    assert np.allclose(R1, R2)

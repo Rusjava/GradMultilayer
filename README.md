@@ -117,6 +117,8 @@ GPL-3.0-or-later. See [LICENSE](LICENSE).
   substitution error corrected: the spurious `e^(iy²/4)` in Eq. 18 is dropped,
   so `b = U(y)` obeys the parabolic-cylinder (Weber) equation
   `U″ + (y²/4 − a)U = 0`, `a = i/2 + 3k⁴B²/(2pq₀³)`, with solution
-  `D_ν(y e^(iπ/4))`, `ν = ia − 1/2`. All three agree with the exact recursive
-  (matrix) method to within a few percent.
+  `D_ν(y e^(iπ/4))`, `ν = ia − 1/2`. The linear and cubic-root closed forms
+  assume `ρ = 1` (the offset is absorbed into `q₀` and `p`), so the engine
+  fixes `ρ = 1` and the GUI disables the field for those models. All three
+  agree with the exact recursive (matrix) method to within a few percent.
 - `CONV.FOR` (arbitrary q(z) table) is deferred; see DESIGN.md §12.

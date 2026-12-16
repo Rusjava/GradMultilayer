@@ -10,6 +10,17 @@ from . import (optical, analytic, wkb, matrix, integrals, qmodels, units,
                 perturbation)
 
 
+def fixed_rho(model, rho):
+    """Return the effective ``rho`` offset for a model.
+
+    The paper's closed forms for the linear and cubic-root models assume
+    ``rho = 1`` (the offset can be absorbed into ``q0`` and ``p``), so the
+    offset is fixed to 1 for those two models.  Only the tanh model uses a
+    free ``rho``.
+    """
+    return 1.0 if model in ("linear", "cuberoot") else rho
+
+
 def build_optical(lam_nm, sym1, rho1, sym2, rho2, theta_deg, beta,
                   polarization="s"):
     """Return ``(eps1, eps2, mu, B)`` complex arrays over ``lam_nm``.
@@ -43,6 +54,7 @@ def analytic_spectrum(model, lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
     """
     _, _, mu, B = build_optical(lam_nm, sym1, rho1, sym2, rho2,
                                 theta_deg, beta, polarization)
+    rho = fixed_rho(model, rho)
     if model in ("tanh", "linear", "cuberoot"):
         k = units.wave_number(lam_nm)
         return analytic.spectrum(model, k, mu, B, q0, p, rho)
@@ -54,6 +66,7 @@ def wkb_spectrum(model, lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
     """WKB reflectivity R(lambda) for a graded model (zero outside the band)."""
     _, _, mu, B = build_optical(lam_nm, sym1, rho1, sym2, rho2,
                                 theta_deg, beta, polarization)
+    rho = fixed_rho(model, rho)
     k = units.wave_number(lam_nm)
     return wkb.spectrum(k, mu, B, q0, p, rho, theta_deg, model=model)
 
@@ -63,6 +76,7 @@ def perturbation_spectrum(model, lam_nm, theta_deg, beta, sym1, rho1, sym2,
     """First-order perturbation (DWBA) reflectivity R(lambda) (purtref.FOR)."""
     _, _, mu, B = build_optical(lam_nm, sym1, rho1, sym2, rho2,
                                 theta_deg, beta, polarization)
+    rho = fixed_rho(model, rho)
     return perturbation.spectrum(model, lam_nm, mu, B, q0, p, rho, theta_deg,
                                  polarization)
 
@@ -70,6 +84,7 @@ def perturbation_spectrum(model, lam_nm, theta_deg, beta, sym1, rho1, sym2,
 def matrix_spectrum(lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
                     q0, p, rho, n_layers, polarization="s", model="tanh"):
     """Recursive-matrix reflectivity R(lambda) for a graded multilayer."""
+    rho = fixed_rho(model, rho)
     eps1, eps2 = optical.eps_pair(sym1, rho1, sym2, rho2, lam_nm)
     d = qmodels.layer_thicknesses(model, q0, p, rho, n_layers)
     return matrix.reflectivity_matrix(lam_nm, theta_deg, beta, eps1, eps2, d,
@@ -93,12 +108,9 @@ def default_lam_range(model, q0, p, rho, theta_deg):
     if model == "tanh":
         return tanh_band_limits(q0, rho, theta_deg)
     # For linear/cubic there is no bounded band; use a range around the
-    # surface Bragg wavelength lambda0 = 2*pi*sin(theta)/q(rho).
+    # surface Bragg wavelength lambda0 = 2*pi*sin(theta)/q(0) (rho = 1).
     st = np.sin(np.deg2rad(theta_deg))
-    if model == "linear":
-        q_surf = q0 * rho
-    else:  # cuberoot
-        q_surf = q0 * np.cbrt(rho)
+    q_surf = q0  # rho is fixed to 1 for the linear and cubic-root models
     lam0 = 2.0 * np.pi * st / q_surf
     return 0.8 * lam0, 1.2 * lam0
 
@@ -111,6 +123,7 @@ def compute(model, lam_nm, theta_deg, beta, sym1, rho1, sym2, rho2,
     reflectivity of the primary curve.
     """
     lam_nm = np.asarray(lam_nm, dtype=float)
+    rho = fixed_rho(model, rho)
     results = {}
 
     results["analytic"] = analytic_spectrum(

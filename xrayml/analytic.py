@@ -68,6 +68,9 @@ def reflectivity_linear(k, mu, B, q0, p, rho_offset=None):
     ``i k^2 B/(2 p q0) * U1(a,c,y0)/U1(a+1,c,y0)`` with
     ``a = i k^2 (sqrt(mu^2-4B^2) + mu)/(4 p q0)``,
     ``c = 1 + i k^2 sqrt(mu^2-4B^2)/(2 p q0)``, ``y0 = -i q0/(2 p)``.
+
+    The paper writes the closed form for ``rho = 1``; the engine therefore
+    fixes ``rho = 1`` for this model (see :func:`xrayml.engine.compute`).
     """
     del rho_offset  # rho = 1 is assumed by the paper
     import mpmath as mp

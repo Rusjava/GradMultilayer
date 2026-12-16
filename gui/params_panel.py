@@ -131,6 +131,7 @@ class ParamsPanel(QWidget):
         self.rho.setDecimals(3)
         self.rho.setValue(1.58)
         model_form.addRow("ρ (offset)", self.rho)
+        self.model.currentTextChanged.connect(self._on_model_changed)
         outer.addWidget(model_group)
 
         # -- overlays ------------------------------------------------------
@@ -162,6 +163,7 @@ class ParamsPanel(QWidget):
 
         outer.addStretch(1)
         self._on_pair_changed(self.pair.currentText())
+        self._on_model_changed(self.model.currentText())
 
     # -- helpers ----------------------------------------------------------
     def _on_pair_changed(self, label):
@@ -171,6 +173,18 @@ class ParamsPanel(QWidget):
             self.rho1.setValue(r1)
             self.sym2.setText(s2)
             self.rho2.setValue(r2)
+
+    def _on_model_changed(self, model):
+        # The linear and cubic-root closed forms assume rho = 1; disable the
+        # offset field for those models and force its value to 1.
+        applies = model == "tanh"
+        self.rho.setEnabled(applies)
+        if not applies:
+            if not hasattr(self, "_rho_tanh"):
+                self._rho_tanh = self.rho.value()
+            self.rho.setValue(1.0)
+        elif hasattr(self, "_rho_tanh"):
+            self.rho.setValue(self._rho_tanh)
 
     def _auto_range(self):
         try:
@@ -210,7 +224,8 @@ class ParamsPanel(QWidget):
             "n_points": self.n_points.value(),
             "q0": self.q0.value(),
             "p": self.p.value(),
-            "rho": self.rho.value(),
+            "rho": (1.0 if self.model.currentText() in ("linear", "cuberoot")
+                    else self.rho.value()),
             "overlays": overlays,
             "n_layers": self.n_layers.value(),
         }

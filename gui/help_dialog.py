@@ -34,8 +34,9 @@ material 1.</p>
 <li><b>q0</b> — inverse-period scale (nm⁻¹). The central period is
 2π/q0.</li>
 <li><b>p</b> — gradient of the inverse period (nm⁻¹). Small p = slow grading.</li>
-<li><b>ρ</b> — offset; meaningful for the tanh model, where
-q(z) ∈ [q0·tanh(ρ), q0].</li>
+<li><b>ρ</b> — offset; only the tanh model uses it (q(z) ∈ [q0·tanh(ρ), q0]).
+The linear and cubic-root closed forms assume ρ = 1, so the field is disabled
+(and ρ fixed to 1) for those two models.</li>
 <li><b>β</b> — fraction of material 1 in a bilayer.</li>
 <li><b>θ</b> — grazing angle (degrees). θ = 90° is normal incidence.</li>
 </ul>
